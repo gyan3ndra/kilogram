@@ -3,6 +3,7 @@ import App from "./App";
 import Home from "./components/Home.jsx"
 import Settings from "./components/Settings.jsx"
 import Chat from "./components/Chat.jsx"
+import Signup from "./components/Signup.jsx";
 
 const router = createBrowserRouter([
     {
@@ -20,6 +21,10 @@ const router = createBrowserRouter([
             {
                 path:'s',
                 element:<Settings/>
+            },
+            {
+                path:'signup',
+                element:<Signup/>
             }
         ]
     }

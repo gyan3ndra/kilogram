@@ -14,8 +14,8 @@ const Home = (props) => {
                     <p className='text-slate-300 font-extralight text-sm text-center'>A productive way to be unproductive.</p>
                 </div>
                 <div className='flex gap-5'>
-                    <a className='text-sm md:text-md p-3 pl-5 pr-5 rounded-2xl bg-white cursor-pointer transition-all duration-300 hover:scale-102'>create account</a>
-                    <a className='text-sm md:text-md p-3 pl-10 pr-10 border cursor-pointer transition-all duration-300 hover:scale-102 border-slate-800 rounded-2xl bg-black text-white font-semibold'>login</a>
+                    <a className='text-sm md:text-md p-3 pl-5 pr-5 rounded-2xl bg-white cursor-pointer transition-all duration-300 hover:scale-102' href='/signup'>create account</a>
+                    <a className='text-sm md:text-md p-3 pl-10 pr-10 border cursor-pointer transition-all duration-300 hover:scale-102 border-slate-800 rounded-2xl bg-black text-white font-semibold' href='/signin'>login</a>
                 </div>
             </div>
         </section>
