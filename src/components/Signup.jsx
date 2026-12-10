@@ -50,10 +50,26 @@ const Signup = () => {
     }
 
     const signup = async () => {
-
+        try {
+            const {confirmpassword,...userdetails} = details
+            if(details.password!==details.confirmpassword){
+                console.log('password didnt matched')
+                return
+            }
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/account/signup`,{
+                method:'POST',
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify(userdetails)
+            })
+            const data = await res.json()
+            console.log(data)
+        } catch (error) {
+            console.log(error)
+        }
     }
 
-    console.log(page)
     const updatedetails = (e) => {
         setdetails(prev => ({ ...prev, [e.target.name]: e.target.value }))
     }

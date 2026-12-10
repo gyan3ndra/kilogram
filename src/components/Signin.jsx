@@ -6,7 +6,22 @@ const Signin = () => {
         password: ''
     })
     const signin = async () => {
-        console.log(details)
+        try {
+            if(!details.password || !details.username){
+                return
+            }
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/account/signin`,{
+                method:'POST',
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify(details)
+            })
+            const data = await res.json()
+            console.log(data)
+        } catch (error) {
+            console.log(error)
+        }
     }
     const updatedetails = (e) => {
         setdetails(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -21,7 +36,7 @@ const Signin = () => {
                 </div>
 
                 <div className='mt-8 *:mt-4'>
-                    <input value={details.username} onChange={updatedetails} name='username' className='border rounded-2xl border-slate-700 text-black bg-gray-400 focus:outline-0 p-4 pl-5 pr-5 w-full' type="password" placeholder='username' />
+                    <input value={details.username} onChange={updatedetails} name='username' className='border rounded-2xl border-slate-700 text-black bg-gray-400 focus:outline-0 p-4 pl-5 pr-5 w-full' type="text" placeholder='username' />
                     <input value={details.password} onChange={updatedetails} name='password' className='border rounded-2xl border-slate-700 text-white focus:outline-0 p-4 pl-5 pr-5 w-full' type="password" placeholder='password' />
                 </div>
                 <div className='flex justify-between px-1 mt-3'>
