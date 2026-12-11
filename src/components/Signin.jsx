@@ -1,6 +1,7 @@
 import React, { memo, useState } from 'react'
-
+import { useNavigate } from 'react-router-dom'
 const Signin = () => {
+    const navigate = useNavigate()
     const [details, setdetails] = useState({
         username: '',
         password: ''
@@ -12,13 +13,17 @@ const Signin = () => {
             }
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/account/signin`,{
                 method:'POST',
+                credentials:'include',
                 headers:{
                     "Content-Type":"application/json"
                 },
                 body:JSON.stringify(details)
             })
             const data = await res.json()
-            console.log(data)
+            // console.log(data)
+            if(res.ok){
+                navigate('/chat')
+            }
         } catch (error) {
             console.log(error)
         }

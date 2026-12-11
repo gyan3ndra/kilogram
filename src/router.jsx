@@ -5,31 +5,37 @@ import Settings from "./components/Settings.jsx"
 import Chat from "./components/Chat.jsx"
 import Signup from "./components/Signup.jsx";
 import Signin from "./components/Signin.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 const router = createBrowserRouter([
     {
-        path:'/',
-        element:App.jsx,
-        children:[
+        path: '/',
+        element: <App/>,
+        children: [
             {
-                index:true,
-                element:<Home/>
+                index: true,
+                element: <Home />
             },
             {
-                path:'m',
-                element:<Chat/>
+                path: 'signup',
+                element: <Signup />
             },
             {
-                path:'s',
-                element:<Settings/>
+                path: 'signin',
+                element: <Signin />
             },
             {
-                path:'signup',
-                element:<Signup/>
-            },
-            {
-                path:'signin',
-                element:<Signin/>
+                element: <ProtectedRoute />,
+                children: [
+                    {
+                        path: 'chat',
+                        element: <Chat />
+                    },
+                    {
+                        path: 's',
+                        element: <Settings />
+                    },
+                ]
             }
         ]
     }

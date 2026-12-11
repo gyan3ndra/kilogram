@@ -3,22 +3,35 @@ import mongoose from 'mongoose'
 import dotenv from 'dotenv'
 import accountRouter from './routes/account.js'
 import cors from 'cors'
+import cookieParser from 'cookie-parser'
+import auth from './middleware/auth.js'
 dotenv.config()
 const app = express()
 
-app.use(cors(
-    {origin:['http://localhost:5173']}
+app.use(cors({
+    origin: ['http://localhost:5173'],
+    credentials: true
+}
 ))
 try {
     await mongoose.connect(process.env.MONGO_URL)
 } catch (error) {
     console.log(error)
 }
-app.use(express.json()); 
-app.use('/account',accountRouter)
+app.use(cookieParser())
+app.use(express.json());
+app.use('/account', accountRouter)
 
-app.post('/',(req,res)=>{
-    res.json({message:'hello'})
+app.post('/', (req, res) => {
+    res.json({ message: 'hello' })
+})
+
+app.get('/check-auth', auth, (req, res) => {
+    // console.log(req.user)
+    res.status(200).json({
+        authenticated: true,
+        user: req.user
+    })
 })
 
 app.listen(3000)
