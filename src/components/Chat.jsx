@@ -3,13 +3,14 @@ import Profile from './Profile.jsx'
 import ChatWindow from './ChatWindow.jsx'
 
 const Chat = (props) => {
-  const [user,setuser] = useState({})
-  const chats = [1]
-  const [chat, setchat] = useState(-1)
-  const fetchuser = async ()=>{
+  const [user, setuser] = useState({})
+  const [selecteduser, setselecteduser] = useState('')
+  const [users, setusers] = useState([])
+  const [chat, setchat] = useState(0)
+  const fetchuser = async () => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/get-user`,{
-        credentials:'include'
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/get-user`, {
+        credentials: 'include'
       })
       const data = await res.json()
       setuser(data)
@@ -18,10 +19,28 @@ const Chat = (props) => {
       console.log(error)
     }
   }
-  useState(()=>{
+  const fetchusers = async () => {
+    try {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/get-users`, {
+        credentials: 'include'
+      })
+      const data = await res.json()
+      // console.log(data)
+      setusers(data)
+      // console.log(data)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+  // console.log(selecteduser)
+  useState(() => {
     fetchuser()
-  },[])
-
+    fetchusers()
+  }, [])
+  const openchat = (ID)=>{
+    setchat(1)
+    setselecteduser(ID)
+  }
   return (
     <section className='h-screen bg-slate-950 grid grid-cols-[40%_60%]'>
       <section className='h-full bg-white p-3 overflow-hidden'>
@@ -37,15 +56,15 @@ const Chat = (props) => {
         </div>
         <div className='mt-2 flex flex-col gap-2 overflow-y-scroll h-full scrollbar-thin scrollbar-thumb-slate-900'>
           {
-            chats.map((e) => {
+            users.map((e) => {
               return (
-                <button onClick={() => { setchat(e) }} key={e} className='w-full shrink-0 cursor-pointer h-15 bg-black rounded-2xl p-1 flex gap-2 relative overflow-hidden'>
+                <button onClick={() => { openchat(e._id) }} key={e.userid} className='w-full shrink-0 cursor-pointer h-15 bg-black rounded-2xl p-1 flex gap-2 relative overflow-hidden'>
                   <div className='w-15 h-full rounded-2xl bg-gray-900'></div>
                   <div className='p-1 flex-1 text-left'>
-                    <h3 className='text-sm font-semibold text-slate-100 w-40 truncate'>hello</h3>
-                    <p className='text-xs text-gray-300 font-light w-50 truncate'>hhhhhhhhhhhhhhhhhhhhhhh</p>
+                    <h3 className='text-sm font-semibold text-slate-100 w-40 truncate'>{e.name}</h3>
+                    <p className='text-xs text-gray-300 font-light w-50 truncate'>...</p>
                   </div>
-                  <div className='absolute w-5 h-5 rounded-full bg-gray-900 right-0 top-1/2 -translate-x-1/2 -translate-y-1/2 p-1 text-[10px] text-white font-bold flex justify-center items-center'>{e}</div>
+                  <div className='absolute w-5 h-5 rounded-full bg-gray-900 right-0 top-1/2 -translate-x-1/2 -translate-y-1/2 p-1 text-[10px] text-white font-bold flex justify-center items-center'></div>
                 </button>
               )
             })
@@ -54,14 +73,19 @@ const Chat = (props) => {
       </section>
       <section className='h-full bg-white flex justify-center items-center'>
 
-        {chat === -1 ? (
+        {/* {chat === -1 ? (
           <h1 className='font-extrabold text-5xl text-center'>
             Welcome to KiloGram
           </h1>
         ) : chat === 0 ? (
           <Profile userinfo={user} />
         ) : (
-          <ChatWindow chatid={chat}/>
+          <ChatWindow chatid={-1} receiverid={selecteduser} />
+        )} */}
+        {chat === 0 ? (
+          <Profile userinfo={user} />
+        ) : (
+          <ChatWindow selecteduser={selecteduser} />
         )}
 
       </section>

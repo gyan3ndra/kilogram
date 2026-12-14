@@ -37,9 +37,18 @@ app.get('/check-auth', auth, (req, res) => {
     })
 })
 app.get('/get-user', auth, async (req, res) => {
-    console.log(req.user.userid)
     try {
-        const user = await userdb.findOne({userid:req.user.userid})
+
+        const user = req.query.id ? await userdb.findOne({_id:req.query.id}) : await userdb.findOne({userid:req.user.userid})
+        res.status(200).json(user)
+    } catch (error) {
+        res.status(500).json({message:'something went wrong'})
+    }
+})
+app.get('/get-users', auth, async (req, res) => {
+    // console.log(req.user.userid)
+    try {
+        const user = await userdb.find({})
         res.status(200).json(user)
     } catch (error) {
         res.status(500).json({message:'something went wrong'})
