@@ -3,8 +3,9 @@ import React, { memo, useState } from 'react'
 const ChatWindow = ({ chatid }) => {
     const [message, setmessage] = useState('')
     const sendmessage = async () => {
-        console.log(message)
-        setmessage('')
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/chat/send-message`,{
+            credentials:'include'
+        })
     }
     const handlemessage = (e) => {
         setmessage(e.target.value)
