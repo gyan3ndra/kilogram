@@ -16,7 +16,7 @@ router.post('/signup', async (req, res) => {
             return res.json({ messsage: 'user already exists' })
         }
         const hashpassword = await bcrypt.hash(password, 5)
-        await userdb.create({ name, password: hashpassword, username: username.trim() })
+        await userdb.create({ name, password: hashpassword, username: '@' + username.trim() })
         res.status(201).json({ message: 'account created' })
     } catch (error) {
         res.status(500).json({ message: 'something went wrong' })
@@ -45,13 +45,13 @@ router.post('/signin', async (req, res) => {
                 role:'user'
             },
             process.env.JWT_SECRET,
-            { expiresIn: '20s' }
+            { expiresIn: '1000s' }
         )
         res.cookie('token', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
-            maxAge: 1000*20,
+            maxAge: 1000*1000,
             path: '/'
         })
         res.status(200).json({ message: 'logged in'})

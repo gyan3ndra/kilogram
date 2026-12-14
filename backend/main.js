@@ -3,6 +3,7 @@ import mongoose from 'mongoose'
 import dotenv from 'dotenv'
 import accountRouter from './routes/account.js'
 import cors from 'cors'
+import userdb from './schema/userschema.js'
 import cookieParser from 'cookie-parser'
 import auth from './middleware/auth.js'
 dotenv.config()
@@ -32,6 +33,15 @@ app.get('/check-auth', auth, (req, res) => {
         authenticated: true,
         user: req.user
     })
+})
+app.get('/get-user', auth, async (req, res) => {
+    console.log(req.user.userid)
+    try {
+        const user = await userdb.findOne({userid:req.user.userid})
+        res.status(200).json(user)
+    } catch (error) {
+        res.status(500).json({message:'something went wrong'})
+    }
 })
 
 app.listen(3000)
