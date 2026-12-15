@@ -1,14 +1,46 @@
 import express from 'express'
+import { createServer } from 'http'
+import { Server } from 'socket.io'
 import mongoose from 'mongoose'
 import dotenv from 'dotenv'
 import accountRouter from './routes/account.js'
 import chatRouter from './routes/chat.js'
 import cors from 'cors'
 import userdb from './schema/userschema.js'
+import messagedb from './schema/messageschema.js'
 import cookieParser from 'cookie-parser'
 import auth from './middleware/auth.js'
+import { connect } from 'http2'
 dotenv.config()
 const app = express()
+
+const httpServer = createServer(app)
+const io = new Server(httpServer, {
+    cors: {
+        origin: 'http://localhost:5173',
+        credentials: true
+    }
+})
+
+io.on('connection', (socket) => {
+    console.log('user connected: ', socket.id)
+
+    socket.on('join-room', (conversationid) => {
+        socket.join(conversationid)
+        // console.log('ROOM JOINED:', conversationid)
+        // console.log('SOCKET ROOMS:', socket.rooms)
+    })
+
+    socket.on('leave-room', (conversationid) => {
+        socket.leave(conversationid)
+    })
+
+    socket.on('send-message', async (message) => {
+        const msg = await messagedb.create(message)
+        // socket.emit('receive-message',msg)
+        io.to(message.conversationid).emit('receive-message', msg)
+    })
+})
 
 app.use(cors({
     origin: ['http://localhost:5173'],
@@ -38,22 +70,23 @@ app.get('/check-auth', auth, (req, res) => {
 })
 app.get('/get-user', auth, async (req, res) => {
     try {
-
-        const user = req.query.id ? await userdb.findOne({_id:req.query.id}) : await userdb.findOne({userid:req.user.userid})
-        res.status(200).json(user)
+        const user = req.query.id ? await userdb.findOne({ _id: req.query.id }) : await userdb.findOne({ userid: req.user.userid })
+        res.status(200).json(req.query.id ? { user, sender: req.user._id } : user)
     } catch (error) {
-        res.status(500).json({message:'something went wrong'})
+        res.status(500).json({ message: 'something went wrong' })
     }
 })
 app.get('/get-users', auth, async (req, res) => {
     // console.log(req.user.userid)
     try {
-        const user = await userdb.find({})
+        const user = await userdb.find({
+            _id: { $ne: req.user._id }
+        })
         res.status(200).json(user)
     } catch (error) {
-        res.status(500).json({message:'something went wrong'})
+        res.status(500).json({ message: 'something went wrong' })
     }
 })
 
-app.listen(3000)
+httpServer.listen(3000)
 

@@ -1,10 +1,50 @@
 import React, { memo, useEffect, useState } from 'react'
+import { socket } from '../socket.jsx'
 
 const ChatWindow = ({ selecteduser }) => {
     const [receiver, setreceiver] = useState({})
+    const [sender, setsender] = useState(null)
     const [messages, setmessages] = useState([])
     const [message, setmessage] = useState('')
     const [chatid, setchatid] = useState('')
+
+    useEffect(() => {
+        if (!chatid) return
+
+        const joinRoom = () => {
+            socket.emit('join-room', chatid)
+            // console.log('Joined room:', chatid)
+        }
+        if (socket.connected) {
+            joinRoom()
+        }
+
+        socket.on('connect', joinRoom)
+
+        return () => {
+            socket.off('connect', joinRoom)
+            if (socket.connected) {
+                socket.emit('leave-room', chatid)
+            }
+        }
+    }, [chatid])
+    useEffect(() => {
+
+        socket.connect()
+        console.log('Component loaded')
+        const handlemessage = (msg) => {
+            // console.log(msg)
+            setmessages(prev => [...prev, msg])
+        }
+        socket.on('receive-message', handlemessage)
+        return () => {
+            socket.off('receive-message', handlemessage)
+            socket.disconnect()
+            console.log('Component removed')
+        }
+
+    }, [])
+    // console.log(messages)
     const fetchconversationid = async () => {
         try {
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/chat/get-conversation?receiverid=${selecteduser}`, {
@@ -17,8 +57,10 @@ const ChatWindow = ({ selecteduser }) => {
         }
     }
     useEffect(() => {
-        fetchconversationid()
-    }, [])
+        if (selecteduser) {
+            fetchconversationid()
+        }
+    }, [selecteduser])
     // console.log(chatid)
     const fetchreceiver = async () => {
         try {
@@ -26,7 +68,8 @@ const ChatWindow = ({ selecteduser }) => {
                 credentials: 'include'
             })
             const data = await res.json()
-            setreceiver(data)
+            setreceiver(data.user)
+            setsender(data.sender)
             // console.log(data)
         } catch (error) {
             console.log(error)
@@ -52,21 +95,36 @@ const ChatWindow = ({ selecteduser }) => {
     useEffect(() => {
         fetchmessage()
     }, [chatid])
-    const sendmessage = async () => {
-        if (!message.trim() || !selecteduser || !chatid) return
-        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/chat/send-message?conversationid=${chatid}`, {
-            method: 'POST',
-            credentials: 'include',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                receiverid: selecteduser,
-                message
-            })
+    // const sendmessage = async () => {
+    //     if (!message.trim() || !selecteduser || !chatid) return
+    //     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/chat/send-message?conversationid=${chatid}`, {
+    //         method: 'POST',
+    //         credentials: 'include',
+    //         headers: {
+    //             'Content-Type': 'application/json'
+    //         },
+    //         body: JSON.stringify({
+    //             receiverid: selecteduser,
+    //             message
+    //         })
+    //     })
+    //     const data = await res.json()
+    //     console.log(data)
+    //     setmessage('')
+    // }
+    const sendmessage = () => {
+        if (!message.trim() || !selecteduser || !chatid || !sender) return
+        // console.log('SENDING:', {
+        //     connected: socket.connected,
+        //     chatid
+        // })
+        socket.emit('send-message', {
+            conversationid: chatid,
+            receiverid: selecteduser,
+            senderid: sender,
+            message: message.trim()
         })
-        const data = await res.json()
-        console.log(data)
+        setmessage('')
     }
 
     const handlemessage = (e) => {
@@ -79,11 +137,11 @@ const ChatWindow = ({ selecteduser }) => {
                 <div className='h-full w-15 rounded-full bg-black'></div>
                 <h1 className='font-bold text-lg text-white capitalize'>{receiver.name}</h1>
             </div>
-            <div className='flex-1 min-h-0 bg-amber-500 p-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-950 flex flex-col-reverse gap-2'>
+            <div className='flex-1 min-h-0 bg-amber-500 p-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-950 flex flex-col justify-end gap-2'>
                 {
-                    messages.map((e)=>{
-                        return(
-                            <p key={e.sendAt} className={`p-3 rounded-full bg-black text-white font-semibold w-fit ${e.receiverid === selecteduser ? 'self-start' : 'self-end'}`}>{e.message}</p>
+                    messages.map((e) => {
+                        return (
+                            <p key={e._id} className={`p-3 rounded-3xl bg-black text-white font-semibold max-w-2/3 wrap-break-word ${e.receiverid === selecteduser ? 'self-end' : 'self-start'}`}>{e.message}</p>
                         )
                     })
                 }
