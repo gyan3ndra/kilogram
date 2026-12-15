@@ -23,7 +23,7 @@ const io = new Server(httpServer, {
 })
 
 io.on('connection', (socket) => {
-    console.log('user connected: ', socket.id)
+    // console.log('user connected: ', socket.id)
 
     socket.on('join-room', (conversationid) => {
         socket.join(conversationid)
