@@ -8,6 +8,7 @@ const Chat = (props) => {
   const [user, setuser] = useState({})
   const [show, setshow] = useState(0)
   const [createroom, setcreateroom] = useState(0)
+  const [joinroom, setjoinroom] = useState(0)
   const [search, setsearch] = useState('')
   const [selecteduser, setselecteduser] = useState('')
   const [selectedroom, setselectedroom] = useState('')
@@ -133,7 +134,10 @@ const Chat = (props) => {
     }, [])
     return (
       <section className=''>
-        <button onClick={() => { setcreateroom(1) }} className='flex h-10 p-2 bg-black rounded-3xl text-white gap-2 border-2 cursor-pointer border-slate-900 pl-4 pr-4 items-center'>create a room<img className='h-full object-contain invert' src={addgrpicon} /></button>
+        <div className='flex gap-3 items-center'>
+          <button onClick={() => { setcreateroom(1) }} className='flex h-10 p-2 bg-black rounded-3xl text-white gap-2 border-2 cursor-pointer border-slate-900 pl-4 pr-4 items-center'>create a room<img className='h-full object-contain invert' src={addgrpicon} /></button>
+          <button onClick={() => { setjoinroom(1) }} className='flex h-10 p-2 bg-black rounded-3xl text-white gap-2 cursor-pointer invert pl-4 pr-4 items-center'>join room<img className='h-full object-contain invert' src={addgrpicon} /></button>
+        </div>
         <div className='flex flex-col gap-1 max-h-4/5 overflow-y-scroll mt-3 scrollbar-thin'>
           {rooms.map((e) => {
             return (
@@ -172,11 +176,12 @@ const Chat = (props) => {
           body: JSON.stringify({ roomcode, roomname })
         })
         const data = await res.json()
-        console.log(data)
+        // console.log(data)
         setroomdetails({
           roomcode: '',
           roomname: ''
         })
+        if(res.ok) setcreateroom(0)
       } catch (error) {
         console.log(error)
       }
@@ -190,6 +195,38 @@ const Chat = (props) => {
             <input onChange={handleRoomInput} name='roomname' className='p-3 bg-white/10 backdrop-blur-md rounded-2xl text-white focus:outline-0 font-bold border border-slate-200' type="text" placeholder='Room Name' />
             <input onChange={handleRoomInput} name='roomcode' className='p-3 bg-black/50 backdrop-blur-md rounded-2xl text-white focus:outline-0 font-bold border border-slate-500' type="text" placeholder='Room Code' />
             <button onClick={() => { CreateARoom() }} className='p-3 bg-white rounded-2xl mt-3 cursor-pointer'>create room</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  const JoinRoomComponent = () => {
+    const [roomcode, setroomcode] = useState('')
+    const handleRoomCode = (e) => {
+      setroomcode(e.target.value)
+    }
+    const JoinARoom = async () => {
+      try {
+        if (!roomcode) return
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/chat/join-room?roomcode=${roomcode}`, {
+          credentials: 'include',
+        })
+        const data = await res.json()
+        // console.log(data)
+        setroomcode('')
+        if(res.ok) setjoinroom(0)
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    return (
+      <div className={`absolute ${joinroom ? 'translate-0' : '-translate-x-200'} transition-all duration-300 top-0 left-0 w-full h-full bg-slate-900/20 backdrop-blur-md z-10 p-2`}>
+        <div><button onClick={() => { setjoinroom(0) }} className='w-8 h-8 cursor-pointer'><img className='w-full h-full object-contain invert' src={backicon} /></button></div>
+        <div className='flex flex-col items-center h-full'>
+          <h1 className='text-slate-100 font-bold text-2xl text-center capitalize mb-5'>Enter room code </h1>
+          <div className='w-full flex flex-col items-center justify-center gap-3 *:w-5/6 md:*:w-4/6'>
+            <input onChange={handleRoomCode} name='roomcode' className='p-3 bg-white/10 backdrop-blur-md rounded-2xl text-white focus:outline-0 font-bold border border-slate-200' type="text" placeholder='Room Code' />
+            <button onClick={() => { JoinARoom() }} className='p-3 bg-white rounded-2xl mt-3 cursor-pointer'>join room</button>
           </div>
         </div>
       </div>
@@ -220,6 +257,7 @@ const Chat = (props) => {
           }
         </div>
         {CreateRoomComponent()}
+        {JoinRoomComponent()}
       </section>
       <section className={`md:block ${chat === 1 ? 'block' : 'hidden'}`}>
         <section className=' bg-white flex justify-center items-center h-full'>

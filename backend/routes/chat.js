@@ -164,5 +164,23 @@ router.get('/check-room-member', auth, async (req, res) => {
         res.status(500).json({ message: 'something went wrong' })
     }
 })
+router.get('/join-room', auth, async (req, res) => {
+    try {
+        const user = req.user._id
+        const roomcode = req.query.roomcode
+        if (!roomcode) {
+            return res.status(400).json({ message: 'invalid roomcode' })
+        }
+        const room = await roomdb.findOne({ roomcode })
+        if (!room) {
+            return res.status(404).json({ message: 'No Room found' });
+        }
+        await conversationdb.findByIdAndUpdate(room.conversationid, { $addToSet: { participants: user } })
+        await roomdb.findByIdAndUpdate(room._id, { $addToSet: { members: user } })
+        res.status(200).json({ message: 'joining room...' })
+    } catch (error) {
+        res.status(500).json({ message: 'something went wrong' })
+    }
+})
 
 export default router
