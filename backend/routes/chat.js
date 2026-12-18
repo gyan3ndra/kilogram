@@ -2,18 +2,21 @@ import auth from '../middleware/auth.js'
 import express from 'express'
 import conversationdb from '../schema/conversationschema.js'
 import messagedb from '../schema/messageschema.js'
+import roomdb from '../schema/roomschema.js'
 
 const router = express.Router()
 
 router.get('/get-message', auth, async (req, res) => {
     try {
         const conversationid = req.query.conversationid
+        // console.log(conversationid)
         if (!conversationid) {
             return res.status(400).json({ message: 'No conversation id found' })
         }
         const messages = await messagedb.find({ conversationid }).sort({ sendAt: 1 })
         res.status(200).json(messages)
     } catch (error) {
+        console.log(error)
         res.status(500).json({ message: 'something went wrong' })
     }
 })
@@ -40,7 +43,7 @@ router.get('/get-conversation', auth, async (req, res) => {
 })
 router.get('/get-all-convo', auth, async (req, res) => {
     try {
-        const conversations = await conversationdb.find({ participants: req.user._id }).populate('participants', '_id name username')
+        const conversations = await conversationdb.find({ participants: req.user._id,type:'private' }).populate('participants', '_id name username')
         // console.log(conversations,req.user._id)
         const users = conversations.map(conversation =>
             conversation.participants.find(
@@ -87,8 +90,41 @@ router.post('/send-message', auth, async (req, res) => {
     }
 })
 
+router.get('/get-rooms',auth,async (req,res)=>{
+    try{
+        const user = req.user._id
+        const roomid = req.query.roomid
+        const rooms = roomid ? await roomdb.findOne({_id:roomid,members:user}) : await roomdb.find({members:user})
+        // console.log(rooms,roomid)
+        res.status(200).json(roomid ? {rooms,user} : rooms)
+    }catch(error){
+        res.status(500).json({message:'something went wrong while fetching rooms'})
+    }
+})
+
+
 router.post('/create-room',auth,async (req,res)=>{
-    res.status(201).json({message:'room created'})
+    try{
+        const ownerid = req.user._id
+        const {roomcode,roomname} = req.body
+        if (!roomcode || !roomname) {
+            return res.status(400).json({message:'invalid room data'})
+        }
+        const conversation = await conversationdb.create({
+            type:'room',
+            participants:[ownerid]
+        })
+        const room = await roomdb.create({
+            conversationid:conversation._id,
+            ownerid,
+            roomname,
+            roomcode,
+            members:[ownerid]
+        })
+        res.status(201).json({message:'room created',room})
+    }catch(error){
+        res.status(500).json({message:'failed to create room'})
+    }
 })
 
 export default router

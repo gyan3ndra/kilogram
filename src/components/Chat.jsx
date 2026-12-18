@@ -3,12 +3,14 @@ import Profile from './Profile.jsx'
 import ChatWindow from './ChatWindow.jsx'
 import addgrpicon from '../assets/addgrp.png'
 import backicon from '../assets/back.png'
+import RoomWindow from './RoomWindow.jsx'
 const Chat = (props) => {
   const [user, setuser] = useState({})
   const [show, setshow] = useState(0)
   const [createroom, setcreateroom] = useState(0)
   const [search, setsearch] = useState('')
   const [selecteduser, setselecteduser] = useState('')
+  const [selectedroom, setselectedroom] = useState('')
   const [chat, setchat] = useState(0)
   const fetchuser = async () => {
     try {
@@ -29,6 +31,10 @@ const Chat = (props) => {
   const openchat = (ID) => {
     setchat(1)
     setselecteduser(ID)
+  }
+  const openroom = (ID) => {
+    setchat(2)
+    setselectedroom(ID)
   }
 
   const handlesearch = (e) => {
@@ -109,17 +115,33 @@ const Chat = (props) => {
     )
   }
   const Roomcomponent = () => {
-    const [rooms, setrooms] = useState([1, 2])
+    const [rooms, setrooms] = useState([])
+    const fetchrooms = async () => {
+      try {
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/chat/get-rooms`, {
+          credentials: 'include'
+        })
+        const data = await res.json()
+        setrooms(data)
+        // console.log(data)
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    useEffect(() => {
+      fetchrooms()
+    }, [])
     return (
       <section className=''>
         <button onClick={() => { setcreateroom(1) }} className='flex h-10 p-2 bg-black rounded-3xl text-white gap-2 border-2 cursor-pointer border-slate-900 pl-4 pr-4 items-center'>create a room<img className='h-full object-contain invert' src={addgrpicon} /></button>
         <div className='flex flex-col gap-1 max-h-4/5 overflow-y-scroll mt-3 scrollbar-thin'>
           {rooms.map((e) => {
             return (
-              <button key={e} className='border items-center border-slate-800 w-full shrink-0 cursor-pointer h-15 bg-black rounded-2xl p-1 flex gap-2 relative overflow-hidden'>
+              <button onClick={() => { openroom(e._id) }} key={e._id} className='border items-center border-slate-800 w-full shrink-0 cursor-pointer h-15 bg-black rounded-2xl p-1 flex gap-2 relative overflow-hidden'>
                 <div className='w-11 h-11 rounded-full bg-gray-900'></div>
                 <div className='p-1 flex-1 text-left'>
-                  <h3 className='text-sm font-semibold text-slate-100 w-40 truncate capitalize'>.</h3>
+                  <p className='text-[10px] font-bold text-gray-500'>Room</p>
+                  <h3 className='text-sm font-semibold text-slate-100 w-40 truncate capitalize'>{e.roomname}</h3>
                 </div>
                 <div className='absolute w-5 h-5 rounded-full bg-gray-900 right-0 top-1/2 -translate-x-1/2 -translate-y-1/2 p-1 text-[10px] text-white font-bold flex justify-center items-center'></div>
               </button>
@@ -130,30 +152,30 @@ const Chat = (props) => {
     )
   }
   const CreateRoomComponent = () => {
-    const [roomdetails,setroomdetails] = useState({
-      roomname:'',
-      roomcode:''
+    const [roomdetails, setroomdetails] = useState({
+      roomname: '',
+      roomcode: ''
     })
-    const handleRoomInput = (e)=>{
-      setroomdetails(prev=>({...prev,[e.target.name]:e.target.value}))
+    const handleRoomInput = (e) => {
+      setroomdetails(prev => ({ ...prev, [e.target.name]: e.target.value }))
     }
-    const CreateARoom = async ()=>{
+    const CreateARoom = async () => {
       try {
-        if(!roomdetails.roomcode || !roomdetails.roomname) return
-        const {roomcode,roomname} = roomdetails
-        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/chat/create-room`,{
-          method:'POST',
-          credentials:'include',
-          headers:{
-            'Content-Type':'application/json'
+        if (!roomdetails.roomcode || !roomdetails.roomname) return
+        const { roomcode, roomname } = roomdetails
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/chat/create-room`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json'
           },
-          body:JSON.stringify({roomcode,roomname})
+          body: JSON.stringify({ roomcode, roomname })
         })
         const data = await res.json()
         console.log(data)
         setroomdetails({
-          roomcode:'',
-          roomname:''
+          roomcode: '',
+          roomname: ''
         })
       } catch (error) {
         console.log(error)
@@ -167,7 +189,7 @@ const Chat = (props) => {
           <div className='w-full flex flex-col items-center justify-center gap-3 *:w-5/6 md:*:w-4/6'>
             <input onChange={handleRoomInput} name='roomname' className='p-3 bg-white/10 backdrop-blur-md rounded-2xl text-white focus:outline-0 font-bold border border-slate-200' type="text" placeholder='Room Name' />
             <input onChange={handleRoomInput} name='roomcode' className='p-3 bg-black/50 backdrop-blur-md rounded-2xl text-white focus:outline-0 font-bold border border-slate-500' type="text" placeholder='Room Code' />
-            <button onClick={()=>{CreateARoom()}} className='p-3 bg-white rounded-2xl mt-3 cursor-pointer'>create room</button>
+            <button onClick={() => { CreateARoom() }} className='p-3 bg-white rounded-2xl mt-3 cursor-pointer'>create room</button>
           </div>
         </div>
       </div>
@@ -203,9 +225,11 @@ const Chat = (props) => {
         <section className=' bg-white flex justify-center items-center h-full'>
           {chat === 0 ? (
             <Profile userinfo={user} />
-          ) : (
+          ) : chat === 1 ? (
             <ChatWindow selecteduser={selecteduser} />
-          )}
+          ) : chat === 2 ? (
+            <RoomWindow selectedroom={selectedroom} />
+          ) : null}
 
         </section>
       </section>

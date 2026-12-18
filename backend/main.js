@@ -34,11 +34,15 @@ io.on('connection', (socket) => {
     socket.on('leave-room', (conversationid) => {
         socket.leave(conversationid)
     })
-
     socket.on('send-message', async (message) => {
         const msg = await messagedb.create(message)
         // socket.emit('receive-message',msg)
         io.to(message.conversationid).emit('receive-message', msg)
+    })
+    socket.on('send-room-message',async(message)=>{
+        // socket.emit('receive-room-message',message)
+        const msg = await messagedb.create(message)
+        io.to(message.conversationid).emit('receive-room-message', msg)
     })
 })
 

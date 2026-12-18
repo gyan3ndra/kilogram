@@ -12,6 +12,7 @@ const schema = mongoose.Schema({
     receiverid: {
         type: mongoose.Schema.Types.ObjectId,
         trim: true,
+        default:null
     },
     message: {
         type: String,
