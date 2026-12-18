@@ -32,7 +32,7 @@ const ChatWindow = ({ selecteduser }) => {
     useEffect(() => {
 
         socket.connect()
-        console.log('Component loaded')
+        // console.log('Component loaded')
         const handlemessage = (msg) => {
             // console.log(msg)
             setmessages(prev => [...prev, msg])
@@ -41,7 +41,7 @@ const ChatWindow = ({ selecteduser }) => {
         return () => {
             socket.off('receive-message', handlemessage)
             socket.disconnect()
-            console.log('Component removed')
+            // console.log('Component removed')
         }
 
     }, [])
@@ -138,7 +138,7 @@ const ChatWindow = ({ selecteduser }) => {
                 <div className='h-12 w-12 rounded-full bg-black'></div>
                 <h1 className='font-bold text-lg text-white capitalize'>{receiver.name}</h1>
             </div>
-            <div className='flex-1 min-h-0 p-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-950 flex flex-col justify-end gap-2'>
+            <div className='flex-1 min-h-0 p-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-950 flex flex-col gap-2'>
                 {
                     messages.map((e) => {
                         return (
