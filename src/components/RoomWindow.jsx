@@ -133,14 +133,31 @@ const RoomWindow = ({ selectedroom }) => {
         return (
             <section className='h-screen w-full flex flex-col justify-between bg-slate-900 overflow-hidden'>
                 <div className='h-15 bg-slate-900 flex p-2 items-center gap-3 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.5)]'>
-                    <div className='h-12 w-12 rounded-full bg-black'></div>
-                    <h1 className='font-bold text-lg text-white capitalize'></h1>
+                    <div className='h-12 w-12 rounded-full bg-black text-white flex justify-center items-center capitalize'>{room.roomname?.[0] ?? '$'}</div>
+                    <div className='flex flex-1 items-center justify-between w-full'>
+                        <div>
+                            <h1 className='font-bold text-lg text-white capitalize'>{room.roomname}</h1>
+                            <p className='text-[11px] font-semibold text-slate-500'>{room.members?.length ?? 0} members</p>
+                        </div>
+                        <div className='pl-3 pr-3 p-1 border rounded-2xl border-black text-slate-200 bg-slate-950'>
+                            <h4 className='text-center font-light text-[10px] '>Roomcode</h4>
+                            <h4 className='text-center text-sm font-semibold'>{room.roomcode}</h4>
+                        </div>
+                    </div>
                 </div>
                 <div className='flex-1 min-h-0 p-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-950 flex flex-col gap-2'>
                     {
                         messages.map((e) => {
                             return (
-                                <p key={e._id} className={`p-3 rounded-3xl max-w-2/3 wrap-break-word shadow-md border border-slate-800 self-start text-white`}>{e.message}</p>
+                                <div className={`max-w-2/3 flex gap-2`}>
+                                    <button className='w-10 h-10 mt-1 bg-slate-200 border-2 border-white font-bold rounded-full shrink-0 cursor-pointer capitalize '>
+                                        {e.senderid?.name?.slice(0, 2) ?? '$'}
+                                    </button>
+                                    <div className={`p-3 shadow-md border border-slate-800 rounded-3xl`}>
+                                        <h3 className='text-xs text-slate-300 font-semibold capitalize'>{e.senderid.name}</h3>
+                                        <p key={e._id} className={`w-fit wrap-break-word self-start text-white`}>{e.message}</p>
+                                    </div>
+                                </div>
                             )
                         })
                     }

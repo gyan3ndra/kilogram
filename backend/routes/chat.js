@@ -13,7 +13,7 @@ router.get('/get-message', auth, async (req, res) => {
         if (!conversationid) {
             return res.status(400).json({ message: 'No conversation id found' })
         }
-        const messages = await messagedb.find({ conversationid }).sort({ sendAt: 1 })
+        const messages = await messagedb.find({ conversationid }).populate('senderid', 'name username').sort({ sendAt: 1 })
         res.status(200).json(messages)
     } catch (error) {
         console.log(error)

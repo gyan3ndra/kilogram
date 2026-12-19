@@ -7,6 +7,7 @@ const schema = mongoose.Schema({
     },
     senderid: {
         type: mongoose.Schema.Types.ObjectId,
+        ref:'user',
         trim: true,
     },
     receiverid: {
