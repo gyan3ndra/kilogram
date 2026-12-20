@@ -14,6 +14,12 @@ const schema = mongoose.Schema({
         required: [true, "Name is required"],
         trim: true,
     },
+    bio: {
+        type: String,
+        trim: true,
+        default:'',
+        maxlength:120
+    },
     username: {
         type: String,
         required: [true, "username is required"],

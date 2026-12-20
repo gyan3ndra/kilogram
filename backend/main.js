@@ -39,9 +39,10 @@ io.on('connection', (socket) => {
         // socket.emit('receive-message',msg)
         io.to(message.conversationid).emit('receive-message', msg)
     })
-    socket.on('send-room-message',async(message)=>{
+    socket.on('send-room-message', async (message) => {
         // socket.emit('receive-room-message',message)
         const msg = await messagedb.create(message)
+        await msg.populate('senderid', '_id name username')
         io.to(message.conversationid).emit('receive-room-message', msg)
     })
 })

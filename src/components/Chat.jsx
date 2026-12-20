@@ -2,7 +2,9 @@ import React, { memo, useEffect, useState } from 'react'
 import Profile from './Profile.jsx'
 import ChatWindow from './ChatWindow.jsx'
 import addgrpicon from '../assets/addgrp.png'
+import joingrpicon from '../assets/joingrp.png'
 import backicon from '../assets/back.png'
+import usericon from '../assets/user.png'
 import RoomWindow from './RoomWindow.jsx'
 const Chat = (props) => {
   const [user, setuser] = useState({})
@@ -12,7 +14,7 @@ const Chat = (props) => {
   const [search, setsearch] = useState('')
   const [selecteduser, setselecteduser] = useState('')
   const [selectedroom, setselectedroom] = useState('')
-  const [chat, setchat] = useState(0)
+  const [chat, setchat] = useState(-1)
   const fetchuser = async () => {
     try {
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/get-user`, {
@@ -44,9 +46,9 @@ const Chat = (props) => {
   // console.log(search)
 
   const filterusers = (users) => {
-    return users.filter(user =>
-      user.name.toLowerCase().includes(search.toLowerCase()) ||
-      user.username.toLowerCase().includes(search.toLowerCase())
+    return users?.filter(user =>
+      user?.name.toLowerCase().includes(search.toLowerCase()) ||
+      user?.username.toLowerCase().includes(search.toLowerCase())
     )
   }
   const Userscomponent = () => {
@@ -72,10 +74,10 @@ const Chat = (props) => {
       filterusers(users).map((e) => {
         return (
           <button onClick={() => { openchat(e._id) }} key={e.userid} className='border items-center border-slate-800 w-full shrink-0 cursor-pointer h-15 bg-black rounded-2xl p-1 flex gap-2 relative overflow-hidden'>
-            <div className='w-11 h-11 rounded-full bg-gray-900'></div>
+            <div className='w-11 h-11 rounded-full bg-gray-900 justify-center items-center flex text-white capitalize'>{e?.name[0]}</div>
             <div className='p-1 flex-1 text-left'>
               <h3 className='text-sm font-semibold text-slate-100 w-40 truncate capitalize'>{e.name}</h3>
-              <p className='text-xs text-gray-300 font-light w-50 truncate'>joined on {new Date(e.created).toLocaleDateString('en-GB')}</p>
+              <p className='text-xs text-gray-300 font-light w-50 truncate capitalize'>joined on {new Date(e.created).toLocaleDateString('en-GB')}</p>
             </div>
             <div className='absolute w-5 h-5 rounded-full bg-gray-900 right-0 top-1/2 -translate-x-1/2 -translate-y-1/2 p-1 text-[10px] text-white font-bold flex justify-center items-center'></div>
           </button>
@@ -105,7 +107,7 @@ const Chat = (props) => {
       filterusers(conversations).map((e) => {
         return (
           <button onClick={() => { openchat(e._id) }} key={e._id} className='border items-center border-slate-800 w-full shrink-0 cursor-pointer h-15 bg-black rounded-2xl p-1 flex gap-2 relative overflow-hidden'>
-            <div className='w-11 h-11 rounded-full bg-gray-900'></div>
+            <div className='w-11 h-11 rounded-full bg-gray-900 justify-center items-center flex text-white capitalize'>{e?.name[0]}</div>
             <div className='p-1 flex-1 text-left'>
               <h3 className='text-sm font-semibold text-slate-100 w-40 truncate capitalize'>{e.name}</h3>
             </div>
@@ -135,14 +137,14 @@ const Chat = (props) => {
     return (
       <section className=''>
         <div className='flex gap-3 items-center'>
-          <button onClick={() => { setcreateroom(1) }} className='flex h-10 p-2 bg-black rounded-3xl text-white gap-2 border-2 cursor-pointer border-slate-900 pl-4 pr-4 items-center'>create a room<img className='h-full object-contain invert' src={addgrpicon} /></button>
-          <button onClick={() => { setjoinroom(1) }} className='flex h-10 p-2 bg-black rounded-3xl text-white gap-2 cursor-pointer invert pl-4 pr-4 items-center'>join room<img className='h-full object-contain invert' src={addgrpicon} /></button>
+          <button onClick={() => { setcreateroom(1) }} className='flex h-10 p-2 bg-slate-900 rounded-3xl text-white gap-2 border border-slate-800 cursor-pointer pl-4 pr-4 items-center'><img className='h-full object-contain invert' src={addgrpicon} />create a room</button>
+          <button onClick={() => { setjoinroom(1) }} className='flex h-10 p-2 bg-black rounded-3xl text-white gap-2 cursor-pointer invert pl-4 pr-4 items-center'><img className='h-full object-contain invert' src={joingrpicon} />join room</button>
         </div>
         <div className='flex flex-col gap-1 max-h-4/5 overflow-y-scroll mt-3 scrollbar-thin'>
-          {rooms.map((e) => {
+          {rooms?.map((e) => {
             return (
               <button onClick={() => { openroom(e._id) }} key={e._id} className='border items-center border-slate-800 w-full shrink-0 cursor-pointer h-15 bg-black rounded-2xl p-1 flex gap-2 relative overflow-hidden'>
-                <div className='w-11 h-11 rounded-full bg-gray-900'></div>
+                <div className='w-11 h-11 rounded-full bg-gray-900 justify-center items-center flex text-white capitalize'>{e?.roomname[0]}</div>
                 <div className='p-1 flex-1 text-left'>
                   <p className='text-[10px] font-bold text-gray-500'>Room</p>
                   <h3 className='text-sm font-semibold text-slate-100 w-40 truncate capitalize'>{e.roomname}</h3>
@@ -232,16 +234,17 @@ const Chat = (props) => {
       </div>
     )
   }
+  // console.log(chat)
   // console.log(users)
   return (
     <section className='h-screen bg-slate-950 grid grid-cols-1 md:grid-cols-[40%_60%]'>
-      <section className='relative h-full p-3 overflow-hidden'>
+      <section className={`relative h-full p-3 overflow-hidden ${chat===-1 ? 'block' : 'hidden lg:block'}`}>
         <div className='flex items-center justify-between'>
           <div>
             <span className='text-white font-extrabold text-lg md:text-3xl'>Kilo</span>
             <span className='text-gray-600 font-extrabold text-sm md:text-2xl'>Gram</span>
           </div>
-          <div onClick={() => { setchat(0) }} className='w-20 h-10 bg-slate-950 rounded-full cursor-pointer'></div>
+          <button onClick={() => { setchat(0) }} className='p-1 pl-2 pr-2 hover:bg-slate-200 transition-all duration-300 flex items-center justify-center gap-2 rounded-full cursor-pointer text-black text-sm bg-white'><img src={usericon} className='w-4 h-4 object-contain'/>Profile</button>
         </div>
         <div className='mt-2'>
           <input onChange={handlesearch} className='w-full h-12 bg-slate-900 border border-slate-800 text-white rounded-2xl p-3 focus:outline-0' type="search" />
@@ -259,14 +262,14 @@ const Chat = (props) => {
         {CreateRoomComponent()}
         {JoinRoomComponent()}
       </section>
-      <section className={`md:block ${chat === 1 ? 'block' : 'hidden'}`}>
-        <section className=' bg-white flex justify-center items-center h-full'>
+      <section className={`md:block ${chat!==-1 ? 'block' : 'hidden'}`}>
+        <section className='bg-white flex justify-center items-center'>
           {chat === 0 ? (
-            <Profile userinfo={user} />
+            <Profile setwindownumber={setchat} windownumber={chat} userinfo={user} />
           ) : chat === 1 ? (
-            <ChatWindow selecteduser={selecteduser} />
+            <ChatWindow setwindownumber={setchat} windownumber={chat} selecteduser={selecteduser} />
           ) : chat === 2 ? (
-            <RoomWindow selectedroom={selectedroom} />
+            <RoomWindow setwindownumber={setchat} windownumber={chat} selectedroom={selectedroom} />
           ) : null}
 
         </section>
