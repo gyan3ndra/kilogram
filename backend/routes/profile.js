@@ -17,7 +17,7 @@ router.patch('/edit', auth, async (req, res) => {
                 username: username.trim(),
                 bio: bio?.trim() || ''
             },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         )
 
         if (!updateduser) {

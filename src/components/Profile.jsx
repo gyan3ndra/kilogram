@@ -2,10 +2,13 @@ import React, { memo, useState, useEffect } from 'react'
 import backicon from '../assets/back.png'
 import editicon from '../assets/edit.png'
 import closeicon from '../assets/close.png'
+import logouticon from '../assets/logout.png'
+import { useNavigate } from 'react-router-dom'
 
 const Profile = ({ userinfo, windownumber, setwindownumber }) => {
-    const { name, username, userid } = userinfo
+    const navigate = useNavigate()
     const [user, setuser] = useState(null)
+    const [logout,setlogout] = useState(false)
     const [changed, setchanged] = useState(false)
     const [editeddetails, setediteddetails] = useState({
         name: '',
@@ -84,6 +87,22 @@ const Profile = ({ userinfo, windownumber, setwindownumber }) => {
             console.log(error)
         }
     }
+    const handlelogout = async ()=>{
+        try {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/account/logout`,{
+                method:'POST',
+                credentials:'include'
+            })
+            const data = await res.json()
+            if(res.ok){
+                navigate('/signin')
+                return
+            }
+            // console.log(data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
     if (!user) {
         return (
             <section className='h-screen bg-black'>
@@ -141,6 +160,16 @@ const Profile = ({ userinfo, windownumber, setwindownumber }) => {
             </section>
             <button onClick={() => { setedit(!edit) }} className='flex items-center gap-2 capitalize absolute bottom-5 p-3 rounded-full cursor-pointer right-5 text-black bg-white'><img className={`w-5 h-5 object-contain ${edit ? 'p-1' : ''} transition-all duration-300`} src={edit ? closeicon : editicon} /></button>
             <button onClick={() => { setwindownumber(-1); }} className={`absolute h-10 w-10 cursor-pointer bg-white right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-300`}><img className='w-full h-full' src={backicon} /></button>
+            <button onClick={() => { setlogout(true) }} className={`${logout ? 'hidden' : 'block'} absolute h-10 w-10 cursor-pointer bg-red-400 right-0 top-15 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-red-500`}><img className='w-full h-full' src={logouticon} /></button>
+            <section className={`z-20 absolute w-full h-full top-0 left-0 bg-slate-900/50 backdrop-blur-md transition-all duration-300 ${logout ? 'translate-0' : 'translate-x-250'} flex justify-center items-center`}>
+            <div>
+                <h1 className='text-4xl font-extrabold text-white'>ARE YOU SURE?</h1>
+                <div className='*:w-1/2 flex items-center gap-2 mt-4 *:transition-all *:duration-300'>
+                    <button onClick={()=>{setlogout(false)}} className='p-3 pl-5 pr-4 rounded-2xl bg-white hover:bg-slate-200 cursor-pointer'>cancel</button>
+                    <button onClick={()=>{handlelogout()}} className='p-3 pl-5 pr-4 rounded-2xl bg-red-400 hover:bg-red-500 cursor-pointer'>logout</button>
+                </div>
+            </div>
+            </section>
         </section>
     )
 

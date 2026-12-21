@@ -1,14 +1,15 @@
-import React, { memo, useEffect, useState } from 'react'
+import React, { memo, useEffect, useState, useRef } from 'react'
 import { socket } from '../socket.jsx'
 import sendicon from '../assets/send.png'
 import backicon from '../assets/back.png'
 
-const ChatWindow = ({ selecteduser,windownumber,setwindownumber }) => {
+const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
     const [receiver, setreceiver] = useState({})
     const [sender, setsender] = useState(null)
     const [messages, setmessages] = useState([])
     const [message, setmessage] = useState('')
     const [chatid, setchatid] = useState('')
+    const bottomref = useRef()
 
     useEffect(() => {
         if (!chatid) return
@@ -46,6 +47,11 @@ const ChatWindow = ({ selecteduser,windownumber,setwindownumber }) => {
         }
 
     }, [])
+    useEffect(() => {
+        bottomref.current?.scrollIntoView({
+            behavior: 'smooth'
+        })
+    }, [messages])
     // console.log(messages)
     const fetchconversationid = async () => {
         try {
@@ -143,19 +149,20 @@ const ChatWindow = ({ selecteduser,windownumber,setwindownumber }) => {
                 {
                     messages.map((e) => {
                         return (
-                            <div className={`relative p-3 rounded-3xl max-w-2/3 shadow-md border border-slate-800 ${e.receiverid === selecteduser ? 'self-end bg-slate-100' : 'self-start bg-slate-950 text-white'}`}>
-                                <p key={e._id} className={` wrap-break-word `}>{e.message}</p>
-                                 <div className='absolute p-1 pl-2 pr-2 text-white bg-slate-600 rounded-3xl ml-auto w-fit text-[8px] top-0 right-0 -translate-y-2'>{new Date(e.sendAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</div>
+                            <div key={e._id} className={`relative p-3 rounded-3xl max-w-2/3 shadow-md border border-slate-800 ${e.receiverid === selecteduser ? 'self-end bg-slate-100' : 'self-start bg-slate-950 text-white'}`}>
+                                <p  className={` wrap-break-word `}>{e.message}</p>
+                                <div className='absolute p-1 pl-2 pr-2 text-white bg-slate-600 rounded-3xl ml-auto w-fit text-[8px] top-0 right-0 -translate-y-2'>{new Date(e.sendAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</div>
                             </div>
                         )
                     })
                 }
+                <div ref={bottomref}></div>
             </div>
             <div className='w-3/4 md:w-2/3 h-15 flex mx-auto mt-3 mb-3 bg-black rounded-2xl border border-slate-800 shadow-md items-center justify-center'>
                 <input value={message} onChange={handlemessage} className='pl-3 flex-1 font-semibold text-slate-100 focus:outline-0 p-3 md:p-4' placeholder='Send Message' type="text" />
-                <button onClick={sendmessage} className='cursor-pointer h-10 w-10 p-2 flex justify-center items-center '><img src={sendicon} className='w-full h-full invert object-contain'/></button>
+                <button onClick={sendmessage} className='cursor-pointer h-10 w-10 p-2 flex justify-center items-center '><img src={sendicon} className='w-full h-full invert object-contain' /></button>
             </div>
-            <button onClick={()=>{setwindownumber(-1)}} className={`absolute h-10 w-10 cursor-pointer bg-white right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-300`}><img className='w-full h-full' src={backicon}/></button>
+            <button onClick={() => { setwindownumber(-1) }} className={`absolute h-10 w-10 cursor-pointer bg-white right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-300`}><img className='w-full h-full' src={backicon} /></button>
         </section>
     )
 }

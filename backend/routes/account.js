@@ -2,6 +2,7 @@ import express from 'express'
 import userdb from '../schema/userschema.js'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
+import auth from '../middleware/auth.js'
 const router = express.Router()
 
 router.post('/signup', async (req, res) => {
@@ -56,7 +57,17 @@ router.post('/signin', async (req, res) => {
         })
         res.status(200).json({ message: 'logged in'})
     } catch (error) {
+        // console.log(error)
         res.status(500).json({ message: 'something went wrong' })
+    }
+})
+
+router.post('/logout',async(req,res)=>{
+    try {
+        res.clearCookie('token', { path: '/' })
+        return res.status(200).json({message:'logged out'})
+    } catch (error) {
+        return res.status(500).json({message:'something went wrong'})
     }
 })
 

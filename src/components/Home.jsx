@@ -1,7 +1,28 @@
-import React, { memo } from 'react'
+import React, { memo, useState,useEffect } from 'react'
 import Navbar from './Navbar'
+import { useNavigate } from 'react-router-dom'
 
 const Home = (props) => {
+    const navigate = useNavigate()
+    useEffect(() => {
+        const checkAuth = async () => {
+            try {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/check-auth`,
+                    { credentials: 'include' }
+                )
+
+                // setauth(res.ok)
+                if (res.ok) {
+                    navigate('/chat')
+                }
+            } catch (error) {
+                // setauth(false)
+            }
+        }
+
+        checkAuth()
+
+    }, [])
     return (
         <section className='h-screen bg-gray-950 flex items-center flex-col justify-center'>
             {/* <Navbar/> */}

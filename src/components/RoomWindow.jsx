@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { socket } from '../socket.jsx'
 import sendicon from '../assets/send.png'
 import backicon from '../assets/back.png'
@@ -61,6 +61,7 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
         const [messages, setmessages] = useState([])
         const [message, setmessage] = useState('')
         const [conversationid, setconversationid] = useState('')
+        const bottomref = useRef()
         useEffect(() => {
             if (!conversationid) return
             socket.emit('join-room', conversationid)
@@ -127,7 +128,11 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
                 fetchroommessage()
             }
         }, [selectedroom, conversationid])
-
+        useEffect(() => {
+            bottomref.current?.scrollIntoView({
+                behavior: 'smooth'
+            })
+        }, [messages])
         const handlemessage = (e) => {
             setmessage(e.target.value)
         }
@@ -144,7 +149,7 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
                             <h1 className='font-bold text-lg text-white capitalize'>{room.roomname}</h1>
                             <p className='text-[11px] font-semibold text-slate-500'>{room.members?.length ?? 0} members</p>
                         </div>
-                        <div onClick={()=>{handlecopy(room.roomcode)}} className='cursor-pointer pl-3 pr-3 p-1 border rounded-2xl border-black text-slate-200 bg-slate-950 mr-10'>
+                        <div onClick={() => { handlecopy(room.roomcode) }} className='cursor-pointer pl-3 pr-3 p-1 border rounded-2xl border-black text-slate-200 bg-slate-950 mr-10'>
                             <h4 className='text-center font-light text-[10px] '>Roomcode</h4>
                             <h4 className='text-center text-sm font-semibold'>{room.roomcode}</h4>
                         </div>
@@ -167,6 +172,7 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
                             )
                         })
                     }
+                    <div ref={bottomref}></div>
                 </div>
                 <div className='w-3/4 md:w-2/3 h-15 flex mx-auto mt-3 mb-3 bg-black rounded-2xl border border-slate-800 shadow-md items-center justify-center'>
                     <input value={message} onChange={handlemessage} className='pl-3 flex-1 font-semibold text-slate-100 focus:outline-0 p-3 md:p-4' placeholder='Send Message' type="text" />
