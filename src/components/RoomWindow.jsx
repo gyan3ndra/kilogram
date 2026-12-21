@@ -46,7 +46,7 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
             }
         }
         return (
-            <section className='relative bg-black backdrop-blur-lg h-screen w-full flex justify-center items-center overflow-hidden'>
+            <section className='relative h-[90vh] md:h-screen bg-black backdrop-blur-lg w-full flex justify-center items-center overflow-hidden'>
                 <div className='flex flex-col gap-3'>
                     <h1 className='text-2xl text-white text-center font-bold'>Enter Room Code</h1>
                     <input onChange={handlecodechange} className='p-3 rounded-2xl border bg-white focus:outline-0' type='text' />
@@ -142,7 +142,7 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
         }
         // console.log(selectedroom)
         return (
-            <section className='relative h-screen w-full flex flex-col justify-between bg-slate-900 overflow-hidden'>
+            <section className='relative h-[90vh] md:h-screen w-full flex flex-col justify-between bg-slate-900 overflow-hidden'>
                 <div className='h-15 bg-slate-900 flex p-2 items-center gap-3 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.5)]'>
                     <div className='h-12 w-12 rounded-full bg-black text-white flex justify-center items-center capitalize'>{room.roomname?.[0] ?? '$'}</div>
                     <div className='flex flex-1 items-center justify-between w-full'>

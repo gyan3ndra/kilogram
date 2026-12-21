@@ -237,7 +237,7 @@ const Chat = (props) => {
   // console.log(chat)
   // console.log(users)
   return (
-    <section className='h-screen bg-slate-950 grid grid-cols-1 md:grid-cols-[40%_60%]'>
+    <section className='h-[90vh] md:h-screen bg-slate-950 grid grid-cols-1 md:grid-cols-[40%_60%]'>
       <section className={`relative h-full p-3 overflow-hidden ${chat===-1 ? 'block' : 'hidden lg:block'}`}>
         <div className='flex items-center justify-between'>
           <div>

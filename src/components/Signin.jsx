@@ -32,7 +32,7 @@ const Signin = () => {
         setdetails(prev => ({ ...prev, [e.target.name]: e.target.value }))
     }
     return (
-        <section className='h-screen bg-gray-950 flex justify-center p-3'>
+        <section className='h-[90vh] md:h-screen bg-gray-950 flex justify-center p-3'>
             <div className='mt-15 text-center max-w-100 h-fit p-2'>
 
                 <div>

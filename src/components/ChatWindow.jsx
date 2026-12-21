@@ -143,7 +143,7 @@ const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
     
     // console.log(selecteduser)
     return (
-        <section className='relative h-screen w-full flex flex-col justify-between bg-slate-900 overflow-hidden'>
+        <section className='relative h-[90vh] md:h-screen w-full flex flex-col justify-between bg-slate-900 overflow-hidden'>
             <div onClick={() => { setshowuser(true) }} className='h-15 cursor-pointer bg-slate-900 flex p-2 items-center gap-3 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.5)]'>
                 <div className='h-12 w-12 rounded-full bg-black text-white capitalize flex justify-center items-center'>{receiver?.name?.[0] ?? '$'}</div>
                 <h1 className='font-bold text-lg text-white capitalize'>{receiver.name}</h1>
@@ -165,10 +165,10 @@ const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
                 <input value={message} onChange={handlemessage} className='pl-3 flex-1 font-semibold text-slate-100 focus:outline-0 p-3 md:p-4' placeholder='Send Message' type="text" />
                 <button onClick={sendmessage} className='cursor-pointer h-10 w-10 p-2 flex justify-center items-center '><img src={sendicon} className='w-full h-full invert object-contain' /></button>
             </div>
-            <button onClick={() => { setwindownumber(-1) }} className={`absolute h-10 w-10 cursor-pointer bg-white right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-300`}><img className='w-full h-full' src={backicon} /></button>
+            <button onClick={() => { setwindownumber(-1) }} className={`absolute h-10 w-10 cursor-pointer bg-white right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-1 md:translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-300`}><img className='w-full h-full' src={backicon} /></button>
             
             <ProfileCard user={receiver} showuser={showuser} setshowuser={setshowuser}/>
-            <button onClick={() => { setshowuser(false) }} className={`${showuser ? 'block' : 'hidden'} absolute h-10 w-10 cursor-pointer border border-white bg-slate-950 right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-20 translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-800`}><img className='w-full h-full invert' src={backicon} /></button>
+            <button onClick={() => { setshowuser(false) }} className={`${showuser ? 'block' : 'hidden'} absolute h-10 w-10 cursor-pointer border border-white bg-slate-950 right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-20  translate-x-1 md:translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-800`}><img className='w-full h-full invert' src={backicon} /></button>
         </section>
     )
 }

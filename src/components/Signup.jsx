@@ -79,7 +79,7 @@ const Signup = () => {
     }
 
     return (
-        <section className='h-screen bg-gray-950 flex justify-center p-3'>
+        <section className='h-[90vh] md:h-screen bg-gray-950 flex justify-center p-3'>
             <div className='mt-15 text-center max-w-100 h-fit p-2'>
                 <div>
                     <span className='text-4xl text-white font-extrabold pr-2'>Create</span>

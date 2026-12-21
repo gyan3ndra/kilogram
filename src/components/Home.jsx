@@ -24,7 +24,7 @@ const Home = (props) => {
 
     }, [])
     return (
-        <section className='h-screen bg-gray-950 flex items-center flex-col justify-center'>
+        <section className='h-[90vh] md:h-screen bg-gray-950 flex items-center flex-col justify-center'>
             {/* <Navbar/> */}
             <div className='mt-5 flex justify-center items-center flex-col gap-8'>
                 <div>

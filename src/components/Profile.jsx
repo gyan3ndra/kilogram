@@ -112,7 +112,7 @@ const Profile = ({ userinfo, windownumber, setwindownumber }) => {
     }
     // console.log(editeddetails)
     return (
-        <section className='relative h-screen w-full overflow-hidden bg-black'>
+        <section className='relative h-[90vh] md:h-screen w-full overflow-hidden bg-black'>
             <div className='flex items-center p-4 gap-2 justify-center'>
                 <div className='h-35 w-35 rounded-full bg-gray-900 mt-5 overflow-hidden flex items-center text-5xl capitalize justify-center text-white font-bold'>{user.name.slice(0, 2)}</div>
                 <div className='flex-1 overflow-hidden'>
@@ -159,8 +159,8 @@ const Profile = ({ userinfo, windownumber, setwindownumber }) => {
                 </div>
             </section>
             <button onClick={() => { setedit(!edit) }} className='flex items-center gap-2 capitalize absolute bottom-5 p-3 rounded-full cursor-pointer right-5 text-black bg-white'><img className={`w-5 h-5 object-contain ${edit ? 'p-1' : ''} transition-all duration-300`} src={edit ? closeicon : editicon} /></button>
-            <button onClick={() => { setwindownumber(-1); }} className={`absolute h-10 w-10 cursor-pointer bg-white right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-300`}><img className='w-full h-full' src={backicon} /></button>
-            <button onClick={() => { setlogout(true) }} className={`${logout ? 'hidden' : 'block'} absolute h-10 w-10 cursor-pointer bg-red-400 right-0 top-15 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-red-500`}><img className='w-full h-full' src={logouticon} /></button>
+            <button onClick={() => { setwindownumber(-1); }} className={`absolute h-10 w-10 cursor-pointer bg-white right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-1 md:translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-300`}><img className='w-full h-full' src={backicon} /></button>
+            <button onClick={() => { setlogout(true) }} className={`${logout ? 'hidden' : 'block'} absolute h-10 w-10 cursor-pointer bg-red-400 right-0 top-15 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-1 md:translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-red-500`}><img className='w-full h-full' src={logouticon} /></button>
             <section className={`z-20 absolute w-full h-full top-0 left-0 bg-slate-900/50 backdrop-blur-md transition-all duration-300 ${logout ? 'translate-0' : 'translate-x-250'} flex justify-center items-center`}>
             <div>
                 <h1 className='text-4xl font-extrabold text-white'>ARE YOU SURE?</h1>
