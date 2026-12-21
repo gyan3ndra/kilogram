@@ -143,7 +143,10 @@ const ChatWindow = ({ selecteduser,windownumber,setwindownumber }) => {
                 {
                     messages.map((e) => {
                         return (
-                            <p key={e._id} className={`p-3 rounded-3xl max-w-2/3 wrap-break-word shadow-md border border-slate-800 ${e.receiverid === selecteduser ? 'self-end bg-slate-100' : 'self-start bg-slate-950 text-white'}`}>{e.message}</p>
+                            <div className={`relative p-3 rounded-3xl max-w-2/3 shadow-md border border-slate-800 ${e.receiverid === selecteduser ? 'self-end bg-slate-100' : 'self-start bg-slate-950 text-white'}`}>
+                                <p key={e._id} className={` wrap-break-word `}>{e.message}</p>
+                                 <div className='absolute p-1 pl-2 pr-2 text-white bg-slate-600 rounded-3xl ml-auto w-fit text-[8px] top-0 right-0 -translate-y-2'>{new Date(e.sendAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</div>
+                            </div>
                         )
                     })
                 }

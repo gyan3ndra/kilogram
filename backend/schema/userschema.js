@@ -20,6 +20,11 @@ const schema = mongoose.Schema({
         default:'',
         maxlength:120
     },
+    pfp: {
+        type: String,
+        trim: true,
+        default:'',
+    },
     username: {
         type: String,
         required: [true, "username is required"],

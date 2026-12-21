@@ -4,7 +4,7 @@ import Navbar from './Navbar'
 const Home = (props) => {
     return (
         <section className='h-screen bg-gray-950 flex items-center flex-col justify-center'>
-            <Navbar/>
+            {/* <Navbar/> */}
             <div className='mt-5 flex justify-center items-center flex-col gap-8'>
                 <div>
                     <div className=''>

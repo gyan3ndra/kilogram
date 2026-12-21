@@ -131,6 +131,9 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
         const handlemessage = (e) => {
             setmessage(e.target.value)
         }
+        const handlecopy = async (input) => {
+            await navigator.clipboard.writeText(input)
+        }
         // console.log(selectedroom)
         return (
             <section className='relative h-screen w-full flex flex-col justify-between bg-slate-900 overflow-hidden'>
@@ -141,7 +144,7 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
                             <h1 className='font-bold text-lg text-white capitalize'>{room.roomname}</h1>
                             <p className='text-[11px] font-semibold text-slate-500'>{room.members?.length ?? 0} members</p>
                         </div>
-                        <div className='pl-3 pr-3 p-1 border rounded-2xl border-black text-slate-200 bg-slate-950 mr-10'>
+                        <div onClick={()=>{handlecopy(room.roomcode)}} className='cursor-pointer pl-3 pr-3 p-1 border rounded-2xl border-black text-slate-200 bg-slate-950 mr-10'>
                             <h4 className='text-center font-light text-[10px] '>Roomcode</h4>
                             <h4 className='text-center text-sm font-semibold'>{room.roomcode}</h4>
                         </div>

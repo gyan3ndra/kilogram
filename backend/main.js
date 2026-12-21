@@ -5,6 +5,7 @@ import mongoose from 'mongoose'
 import dotenv from 'dotenv'
 import accountRouter from './routes/account.js'
 import chatRouter from './routes/chat.js'
+import profileRouter from './routes/profile.js'
 import cors from 'cors'
 import userdb from './schema/userschema.js'
 import messagedb from './schema/messageschema.js'
@@ -61,6 +62,7 @@ app.use(cookieParser())
 app.use(express.json());
 app.use('/account', accountRouter)
 app.use('/chat', chatRouter)
+app.use('/profile', profileRouter)
 
 app.post('/', (req, res) => {
     res.json({ message: 'hello' })
