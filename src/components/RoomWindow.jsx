@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { socket } from '../socket.jsx'
 import sendicon from '../assets/send.png'
 import backicon from '../assets/back.png'
+import ProfileCard from './ProfileCard.jsx'
 
 const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
     const [auth, setauth] = useState(false)

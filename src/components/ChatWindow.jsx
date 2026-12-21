@@ -2,9 +2,11 @@ import React, { memo, useEffect, useState, useRef } from 'react'
 import { socket } from '../socket.jsx'
 import sendicon from '../assets/send.png'
 import backicon from '../assets/back.png'
+import ProfileCard from './ProfileCard.jsx'
 
 const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
     const [receiver, setreceiver] = useState({})
+    const [showuser, setshowuser] = useState(false)
     const [sender, setsender] = useState(null)
     const [messages, setmessages] = useState([])
     const [message, setmessage] = useState('')
@@ -138,10 +140,11 @@ const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
     const handlemessage = (e) => {
         setmessage(e.target.value)
     }
+    
     // console.log(selecteduser)
     return (
         <section className='relative h-screen w-full flex flex-col justify-between bg-slate-900 overflow-hidden'>
-            <div className='h-15 bg-slate-900 flex p-2 items-center gap-3 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.5)]'>
+            <div onClick={() => { setshowuser(true) }} className='h-15 cursor-pointer bg-slate-900 flex p-2 items-center gap-3 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.5)]'>
                 <div className='h-12 w-12 rounded-full bg-black text-white capitalize flex justify-center items-center'>{receiver?.name?.[0] ?? '$'}</div>
                 <h1 className='font-bold text-lg text-white capitalize'>{receiver.name}</h1>
             </div>
@@ -150,7 +153,7 @@ const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
                     messages.map((e) => {
                         return (
                             <div key={e._id} className={`relative p-3 rounded-3xl max-w-2/3 shadow-md border border-slate-800 ${e.receiverid === selecteduser ? 'self-end bg-slate-100' : 'self-start bg-slate-950 text-white'}`}>
-                                <p  className={` wrap-break-word `}>{e.message}</p>
+                                <p className={` wrap-break-word `}>{e.message}</p>
                                 <div className='absolute p-1 pl-2 pr-2 text-white bg-slate-600 rounded-3xl ml-auto w-fit text-[8px] top-0 right-0 -translate-y-2'>{new Date(e.sendAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</div>
                             </div>
                         )
@@ -163,6 +166,9 @@ const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
                 <button onClick={sendmessage} className='cursor-pointer h-10 w-10 p-2 flex justify-center items-center '><img src={sendicon} className='w-full h-full invert object-contain' /></button>
             </div>
             <button onClick={() => { setwindownumber(-1) }} className={`absolute h-10 w-10 cursor-pointer bg-white right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-300`}><img className='w-full h-full' src={backicon} /></button>
+            
+            <ProfileCard user={receiver} showuser={showuser} setshowuser={setshowuser}/>
+            <button onClick={() => { setshowuser(false) }} className={`${showuser ? 'block' : 'hidden'} absolute h-10 w-10 cursor-pointer border border-white bg-slate-950 right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-20 translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-800`}><img className='w-full h-full invert' src={backicon} /></button>
         </section>
     )
 }

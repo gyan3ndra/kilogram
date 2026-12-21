@@ -143,7 +143,7 @@ const Profile = ({ userinfo, windownumber, setwindownumber }) => {
                 </div>
             </div>
             <section className={`absolute w-full h-full bg-slate-900/50 backdrop-blur-md top-0 left-0 ${edit ? 'translate-0' : 'translate-x-250'} transition-all duration-300 p-2`}>
-                <h1 className='text-3xl md:text-4xl font-extrabold text-white p-2'>EDIT PROFILE</h1>
+                <h1 className='text-4xl font-extrabold text-white p-2'>EDIT PROFILE</h1>
                 <button onClick={() => { changedetails() }} className={`p-2 pl-4 pr-4 bg-green-400 text-white mb-2 cursor-pointer rounded-2xl font-bold transition-all duration-300 ${changed ? 'block translate-0' : 'hidden translate-x-50'}`}>save</button>
                 <div className='w-full rounded-2xl bg-slate-800 h-fit p-2 pb-5 mb-2'>
                     <h1 className='text-xs text-slate-200 font-semibold mb-2 bg-slate-900 w-fit p-1 rounded-2xl pl-2 pr-2'>your name</h1>
