@@ -17,7 +17,7 @@ router.post('/signup', async (req, res) => {
             return res.json({ messsage: 'user already exists' })
         }
         const hashpassword = await bcrypt.hash(password, 5)
-        await userdb.create({ name, password: hashpassword, username:username.trim() })
+        await userdb.create({ name, password: hashpassword, username: username.trim() })
         res.status(201).json({ message: 'account created' })
     } catch (error) {
         res.status(500).json({ message: 'something went wrong' })
@@ -41,9 +41,9 @@ router.post('/signin', async (req, res) => {
         }
         const token = jwt.sign(
             {
-                _id:user._id,
+                _id: user._id,
                 userid: user.userid,
-                role:'user'
+                role: 'user'
             },
             process.env.JWT_SECRET,
             { expiresIn: '5h' }
@@ -51,23 +51,23 @@ router.post('/signin', async (req, res) => {
         res.cookie('token', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
             maxAge: 5 * 60 * 60 * 1000,
             path: '/'
         })
-        res.status(200).json({ message: 'logged in'})
+        res.status(200).json({ message: 'logged in' })
     } catch (error) {
         // console.log(error)
         res.status(500).json({ message: 'something went wrong' })
     }
 })
 
-router.post('/logout',async(req,res)=>{
+router.post('/logout', async (req, res) => {
     try {
         res.clearCookie('token', { path: '/' })
-        return res.status(200).json({message:'logged out'})
+        return res.status(200).json({ message: 'logged out' })
     } catch (error) {
-        return res.status(500).json({message:'something went wrong'})
+        return res.status(500).json({ message: 'something went wrong' })
     }
 })
 

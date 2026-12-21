@@ -1,6 +1,7 @@
 import React, { memo, useState } from 'react'
-
+import { useNavigate } from 'react-router-dom'
 const Signup = () => {
+    const navigate = useNavigate()
     const [details, setdetails] = useState({
         firstname: '',
         lastname: '',
@@ -64,7 +65,10 @@ const Signup = () => {
                 body:JSON.stringify(userdetails)
             })
             const data = await res.json()
-            console.log(data)
+            // console.log(data)
+            if(res.ok){
+                navigate('/signin')
+            }
         } catch (error) {
             console.log(error)
         }
