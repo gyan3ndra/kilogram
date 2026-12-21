@@ -46,13 +46,13 @@ router.post('/signin', async (req, res) => {
                 role:'user'
             },
             process.env.JWT_SECRET,
-            { expiresIn: '1000s' }
+            { expiresIn: '5h' }
         )
         res.cookie('token', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
-            maxAge: 1000*1000,
+            maxAge: 5 * 60 * 60 * 1000,
             path: '/'
         })
         res.status(200).json({ message: 'logged in'})
