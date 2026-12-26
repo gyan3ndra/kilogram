@@ -63,7 +63,7 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
         const [messages, setmessages] = useState([])
         const [message, setmessage] = useState('')
         const [conversationid, setconversationid] = useState('')
-        const [openMenuId,setopenMenuId] = useState(null)
+        const [openMenuId, setopenMenuId] = useState(null)
         const bottomref = useRef()
         useEffect(() => {
             if (!conversationid) return
@@ -168,25 +168,27 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
                         </div>
                     </div>
                 </div>
-                <div className='flex-1 min-h-0 p-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-950 flex flex-col gap-2'>
-                    {
-                        messages.map((e) => {
-                            return (
-                                <div key={e._id} className={`max-w-2/3 flex gap-2 ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'self-end' : 'self-start'}`}>
-                                    <button className={`w-10 h-10 mt-1 bg-slate-200 border-2 border-white font-bold rounded-full shrink-0 cursor-pointer capitalize ${sender?.toString() === e?.senderid?._id?.toString() ? 'hidden' : 'block'}`}>
-                                        {e.senderid?.name?.slice(0, 2) ?? '$'}
-                                    </button>
-                                    <div onClick={()=>{setopenMenuId(e._id)}} className={`relative cursor-pointer p-3 shadow-md border border-slate-800 rounded-3xl ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'bg-slate-100' : 'bg-slate-950'}`}>
-                                        <h3 className={`text-xs text-slate-300 font-semibold capitalize ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'hidden' : 'block'}`}>{e.senderid.name}</h3>
-                                        <p key={e._id} className={`w-fit wrap-break-word self-start ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'text-black' : 'text-white'}`}>{e.message}</p>
-                                        <div className='absolute p-1 pl-2 pr-2 text-white bg-slate-600 rounded-3xl ml-auto w-fit text-[8px] top-0 right-0 -translate-y-2'>{new Date(e.sendAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</div>
-                                        <MessageMenu openMenuId={openMenuId} setopenMenuId={setopenMenuId} selecteduser={selectedroom} sender={sender} e={e} />
+                <div className='flex-1 min-h-0 p-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-950 pt-20'>
+                    <div className="min-h-full flex flex-col justify-end gap-2">
+                        {
+                            messages.map((e) => {
+                                return (
+                                    <div key={e._id} className={`max-w-2/3 flex gap-2 ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'self-end' : 'self-start'}`}>
+                                        <button className={`w-10 h-10 mt-1 bg-slate-200 border-2 border-white font-bold rounded-full shrink-0 cursor-pointer capitalize ${sender?.toString() === e?.senderid?._id?.toString() ? 'hidden' : 'block'}`}>
+                                            {e.senderid?.name?.slice(0, 2) ?? '$'}
+                                        </button>
+                                        <div onClick={() => { setopenMenuId(e._id) }} className={`relative cursor-pointer p-3 shadow-md border border-slate-800 rounded-3xl ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'bg-slate-100' : 'bg-slate-950'}`}>
+                                            <h3 className={`text-xs text-slate-300 font-semibold capitalize ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'hidden' : 'block'}`}>{e.senderid.name}</h3>
+                                            <p key={e._id} className={`w-fit wrap-break-word self-start ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'text-black' : 'text-white'}`}>{e.message}</p>
+                                            <div className='absolute p-1 pl-2 pr-2 text-white bg-slate-600 rounded-3xl ml-auto w-fit text-[8px] top-0 right-0 -translate-y-2'>{new Date(e.sendAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</div>
+                                            <MessageMenu openMenuId={openMenuId} setopenMenuId={setopenMenuId} selecteduser={selectedroom} sender={sender} e={e} />
+                                        </div>
                                     </div>
-                                </div>
-                            )
-                        })
-                    }
-                    <div ref={bottomref}></div>
+                                )
+                            })
+                        }
+                        <div ref={bottomref}></div>
+                    </div>
                 </div>
                 <div className='w-3/4 md:w-2/3 h-15 flex mx-auto mt-3 mb-3 bg-black rounded-2xl border border-slate-800 shadow-md items-center justify-center'>
                     <input value={message} onChange={handlemessage} className='pl-3 flex-1 font-semibold text-slate-100 focus:outline-0 p-3 md:p-4' placeholder='Send Message' type="text" />

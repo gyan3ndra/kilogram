@@ -3,3 +3,6 @@
 *{
     font-family: exo;
 }
+body {
+    @apply bg-slate-950;
+}
