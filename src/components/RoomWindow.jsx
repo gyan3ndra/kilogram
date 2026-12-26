@@ -3,6 +3,7 @@ import { socket } from '../socket.jsx'
 import sendicon from '../assets/send.png'
 import backicon from '../assets/back.png'
 import ProfileCard from './ProfileCard.jsx'
+import MessageMenu from './MessageMenu.jsx'
 
 const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
     const [auth, setauth] = useState(false)
@@ -62,6 +63,7 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
         const [messages, setmessages] = useState([])
         const [message, setmessage] = useState('')
         const [conversationid, setconversationid] = useState('')
+        const [openMenuId,setopenMenuId] = useState(null)
         const bottomref = useRef()
         useEffect(() => {
             if (!conversationid) return
@@ -77,8 +79,18 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
                 // console.log(message)
             }
             socket.on('receive-room-message', handlemessage)
+            const handledelete = (data) => {
+                // console.log(data)
+                if (!data.status) return
+
+                setmessages(prev =>
+                    prev.filter(e => e._id !== data.messageid)
+                )
+            }
+            socket.on('receive-delete-message', handledelete)
             return () => {
                 socket.off('receive-room-message', handlemessage)
+                socket.off('receive-delete-message', handledelete)
                 socket.disconnect()
             }
         }, [])
@@ -164,10 +176,11 @@ const RoomWindow = ({ selectedroom, windownumber, setwindownumber }) => {
                                     <button className={`w-10 h-10 mt-1 bg-slate-200 border-2 border-white font-bold rounded-full shrink-0 cursor-pointer capitalize ${sender?.toString() === e?.senderid?._id?.toString() ? 'hidden' : 'block'}`}>
                                         {e.senderid?.name?.slice(0, 2) ?? '$'}
                                     </button>
-                                    <div className={`relative p-3 shadow-md border border-slate-800 rounded-3xl ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'bg-slate-100' : 'bg-slate-950'}`}>
+                                    <div onClick={()=>{setopenMenuId(e._id)}} className={`relative cursor-pointer p-3 shadow-md border border-slate-800 rounded-3xl ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'bg-slate-100' : 'bg-slate-950'}`}>
                                         <h3 className={`text-xs text-slate-300 font-semibold capitalize ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'hidden' : 'block'}`}>{e.senderid.name}</h3>
                                         <p key={e._id} className={`w-fit wrap-break-word self-start ${String(sender) === String(e.senderid?._id ?? e.senderid) ? 'text-black' : 'text-white'}`}>{e.message}</p>
                                         <div className='absolute p-1 pl-2 pr-2 text-white bg-slate-600 rounded-3xl ml-auto w-fit text-[8px] top-0 right-0 -translate-y-2'>{new Date(e.sendAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</div>
+                                        <MessageMenu openMenuId={openMenuId} setopenMenuId={setopenMenuId} selecteduser={selectedroom} sender={sender} e={e} />
                                     </div>
                                 </div>
                             )

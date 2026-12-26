@@ -3,6 +3,7 @@ import { socket } from '../socket.jsx'
 import sendicon from '../assets/send.png'
 import backicon from '../assets/back.png'
 import ProfileCard from './ProfileCard.jsx'
+import MessageMenu from './MessageMenu.jsx'
 
 const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
     const [receiver, setreceiver] = useState({})
@@ -11,6 +12,7 @@ const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
     const [messages, setmessages] = useState([])
     const [message, setmessage] = useState('')
     const [chatid, setchatid] = useState('')
+    const [openMenuId,setopenMenuId] = useState(null)
     const bottomref = useRef()
 
     useEffect(() => {
@@ -41,9 +43,21 @@ const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
             // console.log(msg)
             setmessages(prev => [...prev, msg])
         }
+        const handledelete = (data) => {
+            // console.log(data)
+            if (!data.status) return
+
+            setmessages(prev =>
+                prev.filter(e => e._id !== data.messageid)
+            )
+        }
         socket.on('receive-message', handlemessage)
+        socket.on('receive-delete-message', handledelete)
+
+
         return () => {
             socket.off('receive-message', handlemessage)
+            socket.off('receive-delete-message',handledelete)
             socket.disconnect()
             // console.log('Component removed')
         }
@@ -148,13 +162,16 @@ const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
                 <div className='h-12 w-12 rounded-full bg-black text-white capitalize flex justify-center items-center'>{receiver?.name?.[0] ?? '$'}</div>
                 <h1 className='font-bold text-lg text-white capitalize'>{receiver.name}</h1>
             </div>
-            <div className='flex-1 min-h-0 p-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-950 flex flex-col gap-2'>
+            <div className='flex-1 overflow-hidden min-h-0 p-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-950 flex flex-col gap-2'>
                 {
                     messages.map((e) => {
                         return (
-                            <div key={e._id} className={`relative p-3 rounded-3xl max-w-2/3 shadow-md border border-slate-800 ${e.receiverid === selecteduser ? 'self-end bg-slate-100' : 'self-start bg-slate-950 text-white'}`}>
-                                <p className={` wrap-break-word `}>{e.message}</p>
+                            <div onClick={()=>{setopenMenuId(e._id)}} key={e._id} className={`cursor-pointer relative p-3 rounded-3xl max-w-2/3 shadow-md border border-slate-800 ${e.receiverid === selecteduser ? 'self-end bg-slate-100' : 'self-start bg-slate-950 text-white'}`}>
+                                <p className={`wrap-break-word `}>
+                                    {e.message}
+                                </p>
                                 <div className='absolute p-1 pl-2 pr-2 text-white bg-slate-600 rounded-3xl ml-auto w-fit text-[8px] top-0 right-0 -translate-y-2'>{new Date(e.sendAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</div>
+                                <MessageMenu openMenuId={openMenuId} setopenMenuId={setopenMenuId} selecteduser={selecteduser} e={e} />
                             </div>
                         )
                     })
@@ -166,8 +183,8 @@ const ChatWindow = ({ selecteduser, windownumber, setwindownumber }) => {
                 <button onClick={sendmessage} className='cursor-pointer h-10 w-10 p-2 flex justify-center items-center '><img src={sendicon} className='w-full h-full invert object-contain' /></button>
             </div>
             <button onClick={() => { setwindownumber(-1) }} className={`absolute h-10 w-10 cursor-pointer bg-white right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-10 translate-x-1 md:translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-300`}><img className='w-full h-full' src={backicon} /></button>
-            
-            <ProfileCard user={receiver} showuser={showuser} setshowuser={setshowuser}/>
+
+            <ProfileCard user={receiver} showuser={showuser} setshowuser={setshowuser} />
             <button onClick={() => { setshowuser(false) }} className={`${showuser ? 'block' : 'hidden'} absolute h-10 w-10 cursor-pointer border border-white bg-slate-950 right-0 top-2 rounded-l-3xl flex justify-center items-center p-2 z-20  translate-x-1 md:translate-x-2 hover:translate-0 transition-all duration-300 hover:bg-slate-800`}><img className='w-full h-full invert' src={backicon} /></button>
         </section>
     )

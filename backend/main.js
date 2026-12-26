@@ -18,7 +18,7 @@ const app = express()
 const httpServer = createServer(app)
 const io = new Server(httpServer, {
     cors: {
-        origin: ['https://kilogram-app.vercel.app','http://localhost:5173'],
+        origin: ['https://kilogram-app.vercel.app', 'http://localhost:5173'],
         credentials: true
     }
 })
@@ -40,6 +40,23 @@ io.on('connection', (socket) => {
         // socket.emit('receive-message',msg)
         io.to(message.conversationid).emit('receive-message', msg)
     })
+    socket.on('delete-message', async (message) => {
+        // console.log('Message ID:', message._id)
+        try {
+            if (!message) return
+            const deletedmsg = await messagedb.findByIdAndDelete({
+                _id:message._id,
+                conversationid:message.conversationid
+            })
+            if (!deletedmsg) {
+                return io.to(message.conversationid).emit('receive-delete-message', { status: false })
+            }
+            // console.log('Deleted document:', deletedmsg)
+            io.to(message.conversationid).emit('receive-delete-message', { status: true,messageid:deletedmsg._id })
+        } catch (error) {
+            console.log(error)
+        }
+    })
     socket.on('send-room-message', async (message) => {
         // socket.emit('receive-room-message',message)
         const msg = await messagedb.create(message)
@@ -49,7 +66,7 @@ io.on('connection', (socket) => {
 })
 
 app.use(cors({
-    origin: ['http://localhost:5173','https://kilogram-app.vercel.app'],
+    origin: ['http://localhost:5173', 'https://kilogram-app.vercel.app'],
     credentials: true
 }
 ))

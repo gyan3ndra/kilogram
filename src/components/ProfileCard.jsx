@@ -8,7 +8,7 @@ const ProfileCard = ({showuser,setshowuser,user}) => {
     }
     return (
         <section className={`absolute transition-all duration-300 ${showuser ? 'translate-0' : '-translate-y-250'} bg-slate-950/50 backdrop-blur-md w-full h-full flex justify-center items-center`}>
-            <div className='overflow-hidden relative w-90 h-120 bg-black/60 rounded-2xl mt-5 flex flex-col p-2 '>
+            <div className='overflow-hidden relative w-85 h-120 bg-black/60 rounded-2xl mt-5 flex flex-col p-2 '>
                 <div className='flex items-center gap-2'>
                     <div className='border-2 shrink-0 border-black w-40 h-40 bg-slate-900 rounded-full flex justify-center items-center text-white text-6xl capitalize shadow-md'>{user?.name?.slice(0, 2) || "$"}</div>
                     <div className='min-w-0 flex-1'>
