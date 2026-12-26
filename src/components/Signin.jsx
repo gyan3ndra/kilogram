@@ -1,27 +1,38 @@
-import React, { memo, useState } from 'react'
+import React, { memo, useState,useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import erroricon from '../assets/error.png'
 const Signin = () => {
     const navigate = useNavigate()
+    const [validationmessage, setvalidationmessage] = useState('')
+    useEffect(() => {
+        if (!validationmessage) return
+        const time = setTimeout(() => {
+            setvalidationmessage('')
+        }, 3000)
+        return () => {
+            clearTimeout(time)
+        }
+    }, [validationmessage])
     const [details, setdetails] = useState({
         username: '',
         password: ''
     })
     const signin = async () => {
         try {
-            if(!details.password || !details.username){
-                return
-            }
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/account/signin`,{
-                method:'POST',
-                credentials:'include',
-                headers:{
-                    "Content-Type":"application/json"
+            // if (!details.password || !details.username) {
+            //     return
+            // }
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/account/signin`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    "Content-Type": "application/json"
                 },
-                body:JSON.stringify(details)
+                body: JSON.stringify(details)
             })
             const data = await res.json()
-            // console.log(data)
-            if(res.ok){
+            setvalidationmessage(data.message)
+            if (res.ok) {
                 navigate('/chat')
             }
         } catch (error) {
@@ -32,7 +43,7 @@ const Signin = () => {
         setdetails(prev => ({ ...prev, [e.target.name]: e.target.value }))
     }
     return (
-        <section className='h-[90vh] md:h-screen bg-gray-950 flex justify-center p-3'>
+        <section className='h-[90vh] relative md:h-screen bg-gray-950 overflow-hidden flex justify-center p-3'>
             <div className='mt-15 text-center max-w-100 h-fit p-2'>
 
                 <div>
@@ -50,6 +61,7 @@ const Signin = () => {
                 </div>
                 <button onClick={() => { signin() }} className='w-full bg-white p-3 font-semibold rounded-2xl cursor-pointer hover:scale-101 transition-all duration-300 mt-4'>{"Sign In"}</button>
             </div>
+            <div className={`absolute bottom-3 text-sm left-1/2 transition-all duration-300 bg-slate-900 -translate-x-1/2 text-white p-2 rounded-2xl capitalize ${validationmessage ? 'translate-0' : 'translate-y-100'} flex pl-3 pr-3 items-center gap-2 justify-center`}><img src={erroricon} className='w-3 h-3 invert'/>{validationmessage}</div>
         </section>
     )
 }

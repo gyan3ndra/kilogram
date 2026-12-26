@@ -30,6 +30,8 @@ const schema = mongoose.Schema({
         required: [true, "username is required"],
         trim: true,
         unique: true,
+        minlength:[3,'username must contain at least 3 characters'],
+        maxlength:[15,'username cannot exceed 15 characters']
     },
     password: {
         type: String,
